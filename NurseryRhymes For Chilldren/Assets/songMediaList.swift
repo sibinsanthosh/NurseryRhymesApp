@@ -1,0 +1,72 @@
+//
+//  songMediaList.swift
+//  NurseryRhymes For Chilldren
+//
+//  Created by Sibin on 31/12/25.
+//
+
+import Foundation
+
+let songMediaList: [AudioMedia] = [
+
+    AudioMedia(id: 0,  fileName: "song_twinkle.mp3",          category: 2, title: "Twinkle Twinkle",                     thumbnail: "n1",  thumbnailRound: "nr1"),
+    AudioMedia(id: 1,  fileName: "song_johny.mp3",            category: 2, title: "Johny Johny",                         thumbnail: "n2",  thumbnailRound: "nr2"),
+    AudioMedia(id: 2,  fileName: "song_jackknjill.mp3",       category: 2, title: "Jack N Jill",                         thumbnail: "n3",  thumbnailRound: "nr3"),
+    AudioMedia(id: 3,  fileName: "song_babablack.mp3",        category: 2, title: "Ba Ba Blacksheep",                    thumbnail: "n4",  thumbnailRound: "nr4"),
+    AudioMedia(id: 4,  fileName: "song_humpty.mp3",           category: 2, title: "Humpty Dumpty",                       thumbnail: "n5",  thumbnailRound: "nr5"),
+    AudioMedia(id: 5,  fileName: "song_dingdong.mp3",         category: 2, title: "Ding Dong",                           thumbnail: "n6",  thumbnailRound: "nr6"),
+    AudioMedia(id: 6,  fileName: "song_hickorydickory.mp3",   category: 3, title: "Hickory Dickory",                     thumbnail: "n7",  thumbnailRound: "nr7"),
+    AudioMedia(id: 7,  fileName: "song_hotcrossbun.mp3",      category: 2, title: "Hot Cross Buns",                      thumbnail: "n8",  thumbnailRound: "nr8"),
+    AudioMedia(id: 8,  fileName: "song_abc.mp3",              category: 2, title: "Abc Song",                            thumbnail: "n9",  thumbnailRound: "nr9"),
+    AudioMedia(id: 9,  fileName: "song_rainrain.mp3",         category: 2, title: "Rain Rain",                           thumbnail: "n10", thumbnailRound: "nr10"),
+    AudioMedia(id: 10, fileName: "song_bucklemyshoe.mp3",     category: 2, title: "Buckle My Shoe",                      thumbnail: "n11", thumbnailRound: "nr11"),
+    AudioMedia(id: 11, fileName: "song_ringa.mp3",            category: 2, title: "Ring-a-Ring O Roses",                 thumbnail: "n12", thumbnailRound: "nr12"),
+    AudioMedia(id: 12, fileName: "nr13.mp3",                  category: 2, title: "Diddle Diddle Dumpling",             thumbnail: "n13", thumbnailRound: "nr13"),
+    AudioMedia(id: 13, fileName: "song_horsey.mp3",           category: 2, title: "Horsey Horsey",                       thumbnail: "n14", thumbnailRound: "nr14"),
+    AudioMedia(id: 14, fileName: "song_jinglebells.mp3",      category: 2, title: "Jingle Bells",                        thumbnail: "n15", thumbnailRound: "nr15"),
+    AudioMedia(id: 15, fileName: "song_ladybug.mp3",          category: 2, title: "Ladybug Ladybug",                     thumbnail: "n16", thumbnailRound: "nr16"),
+    AudioMedia(id: 16, fileName: "song_roundandround.mp3",    category: 2, title: "Round and Round the Garden",          thumbnail: "n17", thumbnailRound: "nr17"),
+    AudioMedia(id: 17, fileName: "song_chubbycheeks.mp3",     category: 2, title: "Chubby Cheeks",                       thumbnail: "n18", thumbnailRound: "nr18"),
+    AudioMedia(id: 18, fileName: "song_doctorfoster.mp3",     category: 2, title: "Doctor Foster",                       thumbnail: "n19", thumbnailRound: "nr19"),
+    AudioMedia(id: 19, fileName: "song_eeny_meeny.mp3",       category: 2, title: "Eeny Meeny",                          thumbnail: "n20", thumbnailRound: "nr20"),
+    AudioMedia(id: 20, fileName: "song_boysandgirls.mp3",     category: 2, title: "Boys And Girls",                      thumbnail: "n21", thumbnailRound: "nr21"),
+    AudioMedia(id: 21, fileName: "song_londonbridge.mp3",     category: 2, title: "London Bridge",                       thumbnail: "n22", thumbnailRound: "nr22"),
+    AudioMedia(id: 22, fileName: "song_marryhad.mp3",         category: 2, title: "Marry Had A Little Lamb",             thumbnail: "n23", thumbnailRound: "nr23"),
+    AudioMedia(id: 23, fileName: "song_wiseoldowl.mp3",       category: 2, title: "A Wise Old Owl",                      thumbnail: "n24", thumbnailRound: "nr24"),
+    AudioMedia(id: 24, fileName: "song_pat_a_cake.mp3",       category: 2, title: "Pat a Cake",                          thumbnail: "n25", thumbnailRound: "nr25"),
+    AudioMedia(id: 25, fileName: "song_peter_piper.mp3",      category: 2, title: "Peter Piper",                         thumbnail: "n26", thumbnailRound: "nr26"),
+    AudioMedia(id: 26, fileName: "song_pumpkin_eater.mp3",    category: 2, title: "Pumpkin Eater",                       thumbnail: "n27", thumbnailRound: "nr27"),
+    AudioMedia(id: 27, fileName: "song_pussycat.mp3",         category: 2, title: "Pussy Cat",                           thumbnail: "n28", thumbnailRound: "nr28"),
+    AudioMedia(id: 28, fileName: "song_rosesarered.mp3",      category: 2, title: "Roses Are Red",                       thumbnail: "n29", thumbnailRound: "nr29"),
+    AudioMedia(id: 29, fileName: "song_tomarket.mp3",         category: 2, title: "To Market To Market",                 thumbnail: "n30", thumbnailRound: "nr30"),
+    AudioMedia(id: 30, fileName: "song_rowrow.mp3",           category: 2, title: "Row Your Boat",                       thumbnail: "n31", thumbnailRound: "nr31"),
+    AudioMedia(id: 31, fileName: "song_littlemissmuffet.mp3", category: 2, title: "Miss Muffet",                         thumbnail: "n32", thumbnailRound: "nr32"),
+    AudioMedia(id: 32, fileName: "song_littleteapot.mp3",     category: 2, title: "Little Teapot",                       thumbnail: "n33", thumbnailRound: "nr33"),
+    AudioMedia(id: 33, fileName: "song_areyousleeping.mp3",   category: 2, title: "Are You Sleeping",                    thumbnail: "n34", thumbnailRound: "nr34"),
+    AudioMedia(id: 34, fileName: "song_bowwow.mp3",           category: 2, title: "Bow Wow Says the Dog",                thumbnail: "n35", thumbnailRound: "nr35"),
+    AudioMedia(id: 35, fileName: "song_bingo.mp3",            category: 2, title: "Bingo",                               thumbnail: "n36", thumbnailRound: "nr36"),
+    AudioMedia(id: 36, fileName: "song_georgie.mp3",          category: 2, title: "Georgie Porgie",                      thumbnail: "n37", thumbnailRound: "nr37"),
+    AudioMedia(id: 37, fileName: "song_heydiddle.mp3",        category: 2, title: "Hey Diddle Diddle",                   thumbnail: "n38", thumbnailRound: "nr38"),
+    AudioMedia(id: 38, fileName: "song_openshutthem.mp3",     category: 2, title: "Open Shut Them",                      thumbnail: "n39", thumbnailRound: "nr39"),
+    AudioMedia(id: 39, fileName: "song_itsebitse.mp3",        category: 2, title: "The Itsy Bitsy Spider",               thumbnail: "n40", thumbnailRound: "nr40"),
+    AudioMedia(id: 40, fileName: "song_twoblackbird.mp3",     category: 2, title: "Two Little Blackbirds",               thumbnail: "n41", thumbnailRound: "nr41"),
+    AudioMedia(id: 41, fileName: "song_anowlsatalone.mp3",    category: 2, title: "An Owl Sat Alone",                    thumbnail: "n42", thumbnailRound: "nr42"),
+    AudioMedia(id: 42, fileName: "song_littledoggy.mp3",      category: 2, title: "Digger Dog",                          thumbnail: "n43", thumbnailRound: "nr43"),
+    AudioMedia(id: 43, fileName: "song_fourlittlepaperdolls.mp3", category: 2, title: "Four Little Paper Dolls",        thumbnail: "n44", thumbnailRound: "nr44"),
+    AudioMedia(id: 44, fileName: "song_its_raining.mp3",      category: 2, title: "It's Raining",                        thumbnail: "n45", thumbnailRound: "nr45"),
+    AudioMedia(id: 45, fileName: "song_johntherabbit.mp3",    category: 2, title: "John the Rabbit",                     thumbnail: "n46", thumbnailRound: "nr46"),
+    AudioMedia(id: 46, fileName: "song_mrturkey.mp3",         category: 2, title: "Mr. Turkey",                          thumbnail: "n47", thumbnailRound: "nr47"),
+    AudioMedia(id: 47, fileName: "song_muffinman.mp3",        category: 2, title: "Muffin Man",                          thumbnail: "n48", thumbnailRound: "nr48"),
+    AudioMedia(id: 48, fileName: "song_antgomarching.mp3",    category: 2, title: "The Ants Go Marching",                thumbnail: "n49", thumbnailRound: "nr49"),
+    AudioMedia(id: 49, fileName: "song_the_more_we.mp3",      category: 2, title: "The More We Get Together",            thumbnail: "n50", thumbnailRound: "nr50"),
+    AudioMedia(id: 50, fileName: "song_song_yankydoodles.mp3",category: 2, title: "Yankee Doodle",                       thumbnail: "n51", thumbnailRound: "nr51"),
+    AudioMedia(id: 51, fileName: "song_curlylock.mp3",        category: 2, title: "Curly Locks",                         thumbnail: "n52", thumbnailRound: "nr52"),
+    AudioMedia(id: 52, fileName: "song_littlejackhorner.mp3", category: 2, title: "Little Jack Horner",                  thumbnail: "n53", thumbnailRound: "nr53"),
+    AudioMedia(id: 53, fileName: "song_onceicaught.mp3",      category: 2, title: "Once I Caught a Fish Alive",          thumbnail: "n54", thumbnailRound: "nr54"),
+    AudioMedia(id: 54, fileName: "song_bellwentover.mp3",     category: 2, title: "The Bear Went Over the Mountain",     thumbnail: "n55", thumbnailRound: "nr55"),
+    AudioMedia(id: 55, fileName: "song_bitsofpaper.mp3",      category: 2, title: "Bits of Paper",                      thumbnail: "n56", thumbnailRound: "nr56"),
+    AudioMedia(id: 56, fileName: "song_maypole.mp3",          category: 2, title: "Maypole Song",                        thumbnail: "n57", thumbnailRound: "nr57"),
+    AudioMedia(id: 57, fileName: "song_crybaby.mp3",          category: 2, title: "Cry, Baby Bunting",                  thumbnail: "n58", thumbnailRound: "nr58"),
+    AudioMedia(id: 58, fileName: "song_little_bo.mp3",        category: 2, title: "Little Bo Peep",                      thumbnail: "n59", thumbnailRound: "nr59"),
+    AudioMedia(id: 59, fileName: "song_three_blind_mice.mp3", category: 2, title: "Three Blind Mice",                    thumbnail: "n60", thumbnailRound: "nr60")
+]
