@@ -7,6 +7,8 @@
 
 import UIKit
 import CoreData
+import AVFoundation
+import GoogleMobileAds
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -16,7 +18,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        
+        // Initialize Google Mobile Ads SDK asynchronously
+        Task {
+            await MobileAds.shared.start()
+        }
+        
         window = UIWindow(frame: UIScreen.main.bounds)
+        
+        // Configure Audio Session
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("Failed to set audio session category: \(error)")
+        }
 
            let homeVC = NurseryHomeViewController()
            let nav = UINavigationController(rootViewController: homeVC)

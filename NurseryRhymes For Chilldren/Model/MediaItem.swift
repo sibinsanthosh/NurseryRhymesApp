@@ -21,6 +21,13 @@ struct MediaItem {
     let type: MediaType
 }
 
+struct GameItem {
+    let id: Int
+    let title: String
+    let thumbnail: String
+    let type: String // e.g., "ColorMatch", "SoundQuiz", etc.
+}
+
 struct AudioMedia: Identifiable {
     let id: Int
     let fileName: String

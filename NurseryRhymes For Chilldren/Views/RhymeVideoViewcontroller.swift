@@ -5,142 +5,192 @@
 //  Created by Sibin on 03/01/26.
 //
 
-
 import UIKit
+import AVKit
 import AVFoundation
+import GoogleMobileAds
 
-final class RhymeVideoViewController: UIViewController {
+final class RhymeVideoViewController: AVPlayerViewController {
 
-    // MARK: - Properties
-    var videoURL: URL!
+    private let items: [VideoItem]
+    private var currentIndex: Int
+    
+    // Custom Navigation Overlay
+    private let prevButton = UIButton(type: .system)
+    private let nextButton = UIButton(type: .system)
+    private let audioButton = UIButton(type: .system)
+    
+    // AdMob Banner
+    private var bannerView: BannerView!
+    
+    init(items: [VideoItem], startIndex: Int) {
+        self.items = items
+        self.currentIndex = startIndex
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
-    private var player: AVPlayer!
-    private var playerLayer: AVPlayerLayer!
-
-    private let playPauseButton = UIButton(type: .system)
-    private let seekSlider = UISlider()
-    private let volumeSlider = UISlider()
-    private let closeButton = UIButton(type: .system)
-
-    private var timeObserver: Any?
-    private var isPlaying = true
-
-    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .black
-
         setupPlayer()
-        setupCloseButton()
-        setupControls()
-        setupObservers()
+        setupOverlayUI()
+        playVideo(at: currentIndex)
+        
+        // Listen for finish
+        NotificationCenter.default.addObserver(self, selector: #selector(playerDidFinishPlaying), name: .AVPlayerItemDidPlayToEndTime, object: nil)
     }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        playerLayer.frame = view.bounds
-    }
-
+    
     deinit {
-        if let observer = timeObserver {
-            player.removeTimeObserver(observer)
-        }
+        NotificationCenter.default.removeObserver(self)
     }
-
-    // MARK: - Player
+    
     private func setupPlayer() {
-        player = AVPlayer(url: videoURL)
-        playerLayer = AVPlayerLayer(player: player)
-        playerLayer.videoGravity = .resizeAspect
-        view.layer.addSublayer(playerLayer)
-        player.play()
+        self.showsPlaybackControls = true
+        self.view.backgroundColor = .black
+        self.player = AVPlayer()
     }
-
-    // MARK: - UI
-    private func setupCloseButton() {
-        closeButton.setImage(UIImage(systemName: "xmark"), for: .normal)
-        closeButton.tintColor = .white
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
-
-        view.addSubview(closeButton)
-
+    
+    private func setupOverlayUI() {
+        guard let overlay = contentOverlayView else { return }
+        
+        let configNav = UIImage.SymbolConfiguration(pointSize: 40, weight: .bold)
+        
+        // Previous Button
+        prevButton.setImage(UIImage(systemName: "chevron.left.circle.fill", withConfiguration: configNav), for: .normal)
+        prevButton.tintColor = UIColor.white.withAlphaComponent(0.8)
+        prevButton.addTarget(self, action: #selector(prevTapped), for: .touchUpInside)
+        prevButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        // Next Button
+        nextButton.setImage(UIImage(systemName: "chevron.right.circle.fill", withConfiguration: configNav), for: .normal)
+        nextButton.tintColor = UIColor.white.withAlphaComponent(0.8)
+        nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
+        nextButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        overlay.addSubview(prevButton)
+        overlay.addSubview(nextButton)
+        
+        // Audio Button
+        let configAudio = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
+        audioButton.setImage(UIImage(systemName: "music.note.list", withConfiguration: configAudio), for: .normal)
+        audioButton.tintColor = .white
+        audioButton.addTarget(self, action: #selector(audioButtonTapped), for: .touchUpInside)
+        audioButton.translatesAutoresizingMaskIntoConstraints = false
+        overlay.addSubview(audioButton)
+        
+        // Google AdMob Banner
+        bannerView = BannerView(adSize: AdSizeBanner)
+        bannerView.adUnitID = "ca-app-pub-2521590777237351/2873040846" // Your production Ad Unit ID
+        bannerView.rootViewController = self
+        bannerView.translatesAutoresizingMaskIntoConstraints = false
+        bannerView.backgroundColor = UIColor.black.withAlphaComponent(0.3)
+        bannerView.layer.cornerRadius = 8
+        bannerView.clipsToBounds = true
+        overlay.addSubview(bannerView)
+        
+        // Load ad
+        bannerView.load(Request())
+        
         NSLayoutConstraint.activate([
-            closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            closeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            closeButton.widthAnchor.constraint(equalToConstant: 32),
-            closeButton.heightAnchor.constraint(equalToConstant: 32)
+            prevButton.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+            prevButton.leadingAnchor.constraint(equalTo: overlay.leadingAnchor, constant: 40),
+            
+            nextButton.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+            nextButton.trailingAnchor.constraint(equalTo: overlay.trailingAnchor, constant: -40),
+            
+            // Audio Button at top right
+            audioButton.topAnchor.constraint(equalTo: overlay.safeAreaLayoutGuide.topAnchor, constant: 20),
+            audioButton.trailingAnchor.constraint(equalTo: overlay.trailingAnchor, constant: -20),
+            audioButton.widthAnchor.constraint(equalToConstant: 44),
+            audioButton.heightAnchor.constraint(equalToConstant: 44),
+            
+            // Banner Ad at bottom
+            bannerView.bottomAnchor.constraint(equalTo: overlay.safeAreaLayoutGuide.bottomAnchor, constant: -8),
+            bannerView.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            bannerView.widthAnchor.constraint(equalToConstant: 320),
+            bannerView.heightAnchor.constraint(equalToConstant: 50)
+            
         ])
     }
 
-    private func setupControls() {
-        playPauseButton.setImage(UIImage(systemName: "pause.fill"), for: .normal)
-        playPauseButton.tintColor = .white
-        playPauseButton.addTarget(self, action: #selector(playPauseTapped), for: .touchUpInside)
-
-        seekSlider.minimumValue = 0
-        seekSlider.addTarget(self, action: #selector(seekChanged), for: .valueChanged)
-
-        volumeSlider.minimumValue = 0
-        volumeSlider.maximumValue = 1
-        volumeSlider.value = 1
-        volumeSlider.addTarget(self, action: #selector(volumeChanged), for: .valueChanged)
-
-        let stack = UIStackView(arrangedSubviews: [
-            playPauseButton,
-            seekSlider,
-            volumeSlider
-        ])
-
-        stack.axis = .vertical
-        stack.spacing = 12
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        view.addSubview(stack)
-
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
-        ])
-    }
-
-    // MARK: - Observers
-    private func setupObservers() {
-        let duration = player.currentItem?.asset.duration.seconds ?? 0
-        seekSlider.maximumValue = Float(duration)
-
-        timeObserver = player.addPeriodicTimeObserver(
-            forInterval: CMTime(seconds: 1, preferredTimescale: 600),
-            queue: .main
-        ) { [weak self] time in
-            self?.seekSlider.value = Float(time.seconds)
+    private func playVideo(at index: Int) {
+        guard index >= 0 && index < items.count else { return }
+        currentIndex = index
+        let item = items[index]
+        
+        guard let url = Bundle.main.url(forResource: item.fileName, withExtension: nil) else {
+            print("Video not found: \(item.fileName)")
+            return
         }
-    }
-
-    // MARK: - Actions
-    @objc private func closeTapped() {
-        player.pause()
-        dismiss(animated: true)
-    }
-
-    @objc private func playPauseTapped() {
-        if isPlaying {
-            player.pause()
-            playPauseButton.setImage(UIImage(systemName: "play.fill"), for: .normal)
+        
+        let playerItem = AVPlayerItem(url: url)
+        
+        if player == nil {
+            player = AVPlayer(playerItem: playerItem)
         } else {
-            player.play()
-            playPauseButton.setImage(UIImage(systemName: "pause.fill"), for: .normal)
+            player?.replaceCurrentItem(with: playerItem)
         }
-        isPlaying.toggle()
+        player?.play()
+        
+        updateButtonStates()
     }
-
-    @objc private func seekChanged() {
-        let time = CMTime(seconds: Double(seekSlider.value), preferredTimescale: 600)
-        player.seek(to: time)
+    
+    private func updateButtonStates() {
+        prevButton.isEnabled = currentIndex > 0
+        prevButton.alpha = prevButton.isEnabled ? 1.0 : 0.3
+        
+        nextButton.isEnabled = currentIndex < items.count - 1
+        nextButton.alpha = nextButton.isEnabled ? 1.0 : 0.3
     }
-
-    @objc private func volumeChanged() {
-        player.volume = volumeSlider.value
+    
+    // MARK: - Actions
+    
+    @objc private func prevTapped() {
+        guard currentIndex > 0 else { return }
+        playVideo(at: currentIndex - 1)
+    }
+    
+    @objc private func nextTapped() {
+        guard currentIndex < items.count - 1 else { return }
+        playVideo(at: currentIndex + 1)
+    }
+    
+    @objc private func playerDidFinishPlaying(note: NSNotification) {
+        guard let item = note.object as? AVPlayerItem, item == player?.currentItem else { return }
+        
+        if currentIndex < items.count - 1 {
+            playVideo(at: currentIndex + 1)
+        }
+    }
+    
+    @objc private func audioButtonTapped() {
+        player?.pause()
+        
+        let videoTitle = items[currentIndex].title
+        let audioItems = songMediaList.map {
+            MediaItem(
+                id: $0.id,
+                title: $0.title,
+                thumbnail: $0.thumbnail,
+                fileName: $0.fileName,
+                type: .audio
+            )
+        }
+        
+        // Find the index of the audio item that matches the current video title
+        if let audioIndex = audioItems.firstIndex(where: { $0.title.lowercased().contains(videoTitle.lowercased()) || videoTitle.lowercased().contains($0.title.lowercased()) }) {
+            let vc = RhymeDetailViewController(items: audioItems, startIndex: audioIndex)
+            vc.modalPresentationStyle = .fullScreen
+            
+            // Present from the root view controller because this is dismissed
+            if let rootVC = view.window?.rootViewController {
+                self.dismiss(animated: true) {
+                    rootVC.present(vc, animated: true)
+                }
+            }
+        }
     }
 }

@@ -6,7 +6,14 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3364D3867C08EAFC33B56BCF /* Pods_NurseryRhymes_For_Chilldren.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26C351EF77C8622900737E45 /* Pods_NurseryRhymes_For_Chilldren.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		26C351EF77C8622900737E45 /* Pods_NurseryRhymes_For_Chilldren.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_NurseryRhymes_For_Chilldren.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C867D1163F6CC2C7F569E02 /* Pods-NurseryRhymes For Chilldren.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NurseryRhymes For Chilldren.release.xcconfig"; path = "Target Support Files/Pods-NurseryRhymes For Chilldren/Pods-NurseryRhymes For Chilldren.release.xcconfig"; sourceTree = "<group>"; };
+		73C1877EA18B1BC79CD25F33 /* Pods-NurseryRhymes For Chilldren.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NurseryRhymes For Chilldren.debug.xcconfig"; path = "Target Support Files/Pods-NurseryRhymes For Chilldren/Pods-NurseryRhymes For Chilldren.debug.xcconfig"; sourceTree = "<group>"; };
 		C3B4ABF42F039C4C003A067D /* NurseryRhymes For Chilldren.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NurseryRhymes For Chilldren.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -36,17 +43,37 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3364D3867C08EAFC33B56BCF /* Pods_NurseryRhymes_For_Chilldren.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		22FF325BF51F783E63C00C17 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				26C351EF77C8622900737E45 /* Pods_NurseryRhymes_For_Chilldren.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		3E1E1A06B4A795F92F6D56B3 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				73C1877EA18B1BC79CD25F33 /* Pods-NurseryRhymes For Chilldren.debug.xcconfig */,
+				6C867D1163F6CC2C7F569E02 /* Pods-NurseryRhymes For Chilldren.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		C3B4ABEB2F039C4C003A067D = {
 			isa = PBXGroup;
 			children = (
 				C3B4ABF62F039C4C003A067D /* NurseryRhymes For Chilldren */,
 				C3B4ABF52F039C4C003A067D /* Products */,
+				3E1E1A06B4A795F92F6D56B3 /* Pods */,
+				22FF325BF51F783E63C00C17 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -65,9 +92,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = C3B4AC0A2F039C4E003A067D /* Build configuration list for PBXNativeTarget "NurseryRhymes For Chilldren" */;
 			buildPhases = (
+				319FBD48979016DB4063B3F4 /* [CP] Check Pods Manifest.lock */,
 				C3B4ABF02F039C4C003A067D /* Sources */,
 				C3B4ABF12F039C4C003A067D /* Frameworks */,
 				C3B4ABF22F039C4C003A067D /* Resources */,
+				7DB0BA2462A55020495B1E11 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -77,8 +106,6 @@
 				C3B4ABF62F039C4C003A067D /* NurseryRhymes For Chilldren */,
 			);
 			name = "NurseryRhymes For Chilldren";
-			packageProductDependencies = (
-			);
 			productName = "NurseryRhymes For Chilldren";
 			productReference = C3B4ABF42F039C4C003A067D /* NurseryRhymes For Chilldren.app */;
 			productType = "com.apple.product-type.application";
@@ -127,6 +154,52 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		319FBD48979016DB4063B3F4 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-NurseryRhymes For Chilldren-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7DB0BA2462A55020495B1E11 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-NurseryRhymes For Chilldren/Pods-NurseryRhymes For Chilldren-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-NurseryRhymes For Chilldren/Pods-NurseryRhymes For Chilldren-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-NurseryRhymes For Chilldren/Pods-NurseryRhymes For Chilldren-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		C3B4ABF02F039C4C003A067D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -140,26 +213,28 @@
 /* Begin XCBuildConfiguration section */
 		C3B4AC0B2F039C4E003A067D /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 73C1877EA18B1BC79CD25F33 /* Pods-NurseryRhymes For Chilldren.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CY8L268S88;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "NurseryRhymes For Chilldren/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Nursery Rhymes For Children";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nursery Rhymes";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "WieredylWorksAlways.NurseryRhymes-For-Chilldren";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -174,26 +249,28 @@
 		};
 		C3B4AC0C2F039C4E003A067D /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6C867D1163F6CC2C7F569E02 /* Pods-NurseryRhymes For Chilldren.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CY8L268S88;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "NurseryRhymes For Chilldren/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Nursery Rhymes For Children";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nursery Rhymes";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "WieredylWorksAlways.NurseryRhymes-For-Chilldren";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -244,7 +321,7 @@
 				DEVELOPMENT_TEAM = CY8L268S88;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -308,7 +385,7 @@
 				DEVELOPMENT_TEAM = CY8L268S88;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
