@@ -26,13 +26,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         window = UIWindow(frame: UIScreen.main.bounds)
         
-        // Configure Audio Session
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-            try AVAudioSession.sharedInstance().setActive(true)
-        } catch {
-            print("Failed to set audio session category: \(error)")
-        }
+        // Configure Audio Session for background playback and Dynamic Island controls
+        AudioPlaybackManager.shared.setupAudioSession()
 
            let homeVC = NurseryHomeViewController()
            let nav = UINavigationController(rootViewController: homeVC)

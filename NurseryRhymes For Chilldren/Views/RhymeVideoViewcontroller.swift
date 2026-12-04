@@ -41,6 +41,14 @@ final class RhymeVideoViewController: AVPlayerViewController {
         
         // Listen for finish
         NotificationCenter.default.addObserver(self, selector: #selector(playerDidFinishPlaying), name: .AVPlayerItemDidPlayToEndTime, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handlePremiumUpgrade), name: .PremiumStatusChanged, object: nil)
+    }
+    
+    @objc private func handlePremiumUpgrade() {
+        if PremiumManager.shared.isPremium {
+            bannerView?.removeFromSuperview()
+            bannerView = nil
+        }
     }
     
     deinit {
@@ -82,19 +90,21 @@ final class RhymeVideoViewController: AVPlayerViewController {
         overlay.addSubview(audioButton)
         
         // Google AdMob Banner
-        bannerView = BannerView(adSize: AdSizeBanner)
-        bannerView.adUnitID = "ca-app-pub-2521590777237351/2873040846" // Your production Ad Unit ID
-        bannerView.rootViewController = self
-        bannerView.translatesAutoresizingMaskIntoConstraints = false
-        bannerView.backgroundColor = UIColor.black.withAlphaComponent(0.3)
-        bannerView.layer.cornerRadius = 8
-        bannerView.clipsToBounds = true
-        overlay.addSubview(bannerView)
+        if !PremiumManager.shared.isPremium {
+            bannerView = BannerView(adSize: AdSizeBanner)
+            bannerView.adUnitID = "ca-app-pub-2521590777237351/2873040846" // Your production Ad Unit ID
+            bannerView.rootViewController = self
+            bannerView.translatesAutoresizingMaskIntoConstraints = false
+            bannerView.backgroundColor = UIColor.black.withAlphaComponent(0.3)
+            bannerView.layer.cornerRadius = 8
+            bannerView.clipsToBounds = true
+            overlay.addSubview(bannerView)
+            
+            // Load ad
+            bannerView.load(Request())
+        }
         
-        // Load ad
-        bannerView.load(Request())
-        
-        NSLayoutConstraint.activate([
+        var constraints: [NSLayoutConstraint] = [
             prevButton.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
             prevButton.leadingAnchor.constraint(equalTo: overlay.leadingAnchor, constant: 40),
             
@@ -105,15 +115,19 @@ final class RhymeVideoViewController: AVPlayerViewController {
             audioButton.topAnchor.constraint(equalTo: overlay.safeAreaLayoutGuide.topAnchor, constant: 20),
             audioButton.trailingAnchor.constraint(equalTo: overlay.trailingAnchor, constant: -20),
             audioButton.widthAnchor.constraint(equalToConstant: 44),
-            audioButton.heightAnchor.constraint(equalToConstant: 44),
-            
-            // Banner Ad at bottom
-            bannerView.bottomAnchor.constraint(equalTo: overlay.safeAreaLayoutGuide.bottomAnchor, constant: -8),
-            bannerView.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
-            bannerView.widthAnchor.constraint(equalToConstant: 320),
-            bannerView.heightAnchor.constraint(equalToConstant: 50)
-            
-        ])
+            audioButton.heightAnchor.constraint(equalToConstant: 44)
+        ]
+        
+        if let banner = bannerView {
+            constraints.append(contentsOf: [
+                banner.bottomAnchor.constraint(equalTo: overlay.safeAreaLayoutGuide.bottomAnchor, constant: -8),
+                banner.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+                banner.widthAnchor.constraint(equalToConstant: 320),
+                banner.heightAnchor.constraint(equalToConstant: 50)
+            ])
+        }
+        
+        NSLayoutConstraint.activate(constraints)
     }
 
     private func playVideo(at index: Int) {
@@ -182,6 +196,15 @@ final class RhymeVideoViewController: AVPlayerViewController {
         
         // Find the index of the audio item that matches the current video title
         if let audioIndex = audioItems.firstIndex(where: { $0.title.lowercased().contains(videoTitle.lowercased()) || videoTitle.lowercased().contains($0.title.lowercased()) }) {
+            
+            if audioIndex >= 30 && !PremiumManager.shared.isPremium {
+                let paywall = PaywallViewController()
+                paywall.modalPresentationStyle = .overFullScreen
+                paywall.modalTransitionStyle = .crossDissolve
+                present(paywall, animated: true)
+                return
+            }
+            
             let vc = RhymeDetailViewController(items: audioItems, startIndex: audioIndex)
             vc.modalPresentationStyle = .fullScreen
             

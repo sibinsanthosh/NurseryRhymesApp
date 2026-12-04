@@ -9,15 +9,19 @@ import UIKit
 import AVFoundation
 import GoogleMobileAds
 
-final class RhymeDetailViewController: UIViewController, AVAudioPlayerDelegate {
+final class RhymeDetailViewController: UIViewController, AudioPlaybackManagerDelegate, FullScreenContentDelegate {
 
     private let items: [MediaItem]
     private var currentIndex: Int
-    private var audioPlayer: AVAudioPlayer?
+    
+    // Interstitial Ad
+    private var interstitialAd: InterstitialAd?
+    private var pendingAdCompletion: (() -> Void)?
 
     // MARK: UI
     private let closeButton = UIButton(type: .system)
-    private let contentContainer = UIView() // New container for iPad center layout
+    private let favButton = UIButton(type: .system)
+    private let contentContainer = UIView()
     
     private let imageContainer = UIView()
     private let imageView = UIImageView()
@@ -31,8 +35,6 @@ final class RhymeDetailViewController: UIViewController, AVAudioPlayerDelegate {
     
     // AdMob Banner
     private var bannerView: BannerView!
-
-    private var isPlaying = true
 
     // MARK: Init
     init(items: [MediaItem], startIndex: Int) {
@@ -50,155 +52,216 @@ final class RhymeDetailViewController: UIViewController, AVAudioPlayerDelegate {
         super.viewDidLoad()
         setupUI()
         setupGestures()
-        loadCurrentItem()
+        loadInterstitialAd()
+        
+        AudioPlaybackManager.shared.delegate = self
+        AudioPlaybackManager.shared.startPlayback(items: items, startIndex: currentIndex)
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(handlePremiumUpgrade), name: .PremiumStatusChanged, object: nil)
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        AudioPlaybackManager.shared.delegate = self
+        currentIndex = AudioPlaybackManager.shared.currentIndex
+        syncUI()
+    }
+    
+    @objc private func handlePremiumUpgrade() {
+        if PremiumManager.shared.isPremium {
+            bannerView?.removeFromSuperview()
+            bannerView = nil
+            interstitialAd = nil
+        }
+    }
 
+    // MARK: Ad Load
+    private func loadInterstitialAd() {
+        if PremiumManager.shared.isPremium { return }
+        let request = Request()
+        InterstitialAd.load(with: "ca-app-pub-2521590777237351/1135527466",
+                               request: request) { [weak self] ad, error in
+            if let error = error {
+                print("Failed to load interstitial ad: \(error.localizedDescription)")
+                return
+            }
+            self?.interstitialAd = ad
+            self?.interstitialAd?.fullScreenContentDelegate = self
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        audioPlayer?.stop()
+        if isBeingDismissed || navigationController?.isBeingDismissed == true {
+            AudioPlaybackManager.shared.stop()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
     }
 
     // MARK: UI Setup
     private func setupUI() {
-        view.backgroundColor = .black // Dark background for immersive feel
+        view.backgroundColor = .white
         
-        // Background Image (Blurred)
-        let backgroundImageView = UIImageView()
-        backgroundImageView.contentMode = .scaleAspectFill
-        backgroundImageView.clipsToBounds = true
-        backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
+        // 1. Background Gradient (Yellow/Peach to soft pinkish white)
+        let gradientLayer = CAGradientLayer()
+        gradientLayer.colors = [
+            UIColor(red: 1.0, green: 0.93, blue: 0.8, alpha: 1.0).cgColor,
+            UIColor(red: 1.0, green: 0.85, blue: 0.8, alpha: 1.0).cgColor,
+            UIColor(red: 1.0, green: 0.95, blue: 0.95, alpha: 1.0).cgColor
+        ]
+        gradientLayer.locations = [0.0, 0.4, 1.0]
+        gradientLayer.frame = view.bounds
+        view.layer.insertSublayer(gradientLayer, at: 0)
         
+        // 2. Main Image Card
         let imageName = addR(afterFirstLetter: items[currentIndex].thumbnail)
-        backgroundImageView.image = UIImage(named: imageName)
         
-        // Add blur effect to background
-        let blurEffect = UIBlurEffect(style: .dark)
-        let blurView = UIVisualEffectView(effect: blurEffect)
-        blurView.translatesAutoresizingMaskIntoConstraints = false
+        imageContainer.translatesAutoresizingMaskIntoConstraints = false
+        imageContainer.backgroundColor = .white
+        imageContainer.layer.cornerRadius = 32
+        imageContainer.layer.cornerCurve = .continuous
+        imageContainer.layer.shadowColor = UIColor.black.cgColor
+        imageContainer.layer.shadowOpacity = 0.2
+        imageContainer.layer.shadowOffset = CGSize(width: 0, height: 10)
+        imageContainer.layer.shadowRadius = 15
         
-        view.addSubview(backgroundImageView)
-        view.addSubview(blurView)
-        
-        NSLayoutConstraint.activate([
-            backgroundImageView.topAnchor.constraint(equalTo: view.topAnchor),
-            backgroundImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            backgroundImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            backgroundImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            blurView.topAnchor.constraint(equalTo: view.topAnchor),
-            blurView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            blurView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            blurView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
-        
-        // Main Image (Aspect Fill)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
-        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.layer.cornerRadius = 28
+        imageView.layer.cornerCurve = .continuous
         imageView.image = UIImage(named: imageName)
-        view.addSubview(imageView)
-
-        // Close Button
-        closeButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
-        closeButton.tintColor = .white
-        closeButton.layer.shadowColor = UIColor.black.cgColor
-        closeButton.layer.shadowOpacity = 0.5
-        closeButton.layer.shadowRadius = 4
-        closeButton.layer.shadowOffset = CGSize(width: 0, height: 2)
         
-        closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.imageView?.contentMode = .scaleAspectFit
-        closeButton.contentHorizontalAlignment = .fill
-        closeButton.contentVerticalAlignment = .fill
+        imageContainer.addSubview(imageView)
+        view.addSubview(imageContainer)
+
+        // 3. Floating Controls Pill
+        let controlsContainer = UIView()
+        controlsContainer.translatesAutoresizingMaskIntoConstraints = false
+        controlsContainer.layer.cornerRadius = 40
+        controlsContainer.layer.cornerCurve = .continuous
+        controlsContainer.clipsToBounds = true
         
-        view.addSubview(closeButton)
-
-        // Controls
-        let configNormal = UIImage.SymbolConfiguration(pointSize: 24, weight: .semibold)
-        let configLarge = UIImage.SymbolConfiguration(pointSize: 50, weight: .bold)
-
-        prevButton.setImage(UIImage(systemName: "backward.fill", withConfiguration: configNormal), for: .normal)
-        playPauseButton.setImage(UIImage(systemName: "pause.circle.fill", withConfiguration: configLarge), for: .normal)
-        nextButton.setImage(UIImage(systemName: "forward.fill", withConfiguration: configNormal), for: .normal)
-
-        prevButton.tintColor = .white
-        playPauseButton.tintColor = .white
-        nextButton.tintColor = .white
+        let tealColor = UIColor(red: 0.35, green: 0.7, blue: 0.65, alpha: 1.0)
+        controlsContainer.backgroundColor = tealColor
         
-        // Add shadows to buttons for visibility
-        [prevButton, playPauseButton, nextButton].forEach {
-            $0.layer.shadowColor = UIColor.black.cgColor
-            $0.layer.shadowOpacity = 0.5
-            $0.layer.shadowRadius = 4
-            $0.layer.shadowOffset = CGSize(width: 0, height: 2)
+        let controlsShadowWrapper = UIView()
+        controlsShadowWrapper.translatesAutoresizingMaskIntoConstraints = false
+        controlsShadowWrapper.layer.shadowColor = UIColor.black.cgColor
+        controlsShadowWrapper.layer.shadowOpacity = 0.25
+        controlsShadowWrapper.layer.shadowOffset = CGSize(width: 0, height: 8)
+        controlsShadowWrapper.layer.shadowRadius = 12
+        view.addSubview(controlsShadowWrapper)
+        
+        controlsShadowWrapper.addSubview(controlsContainer)
+        
+        // Setup Buttons inside Pill
+        let btnConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
+        
+        func styleCircularButton(_ btn: UIButton, icon: String) {
+            btn.setImage(UIImage(systemName: icon, withConfiguration: btnConfig), for: .normal)
+            btn.tintColor = UIColor.darkGray
+            btn.backgroundColor = .white
+            btn.layer.cornerRadius = 22
+            btn.translatesAutoresizingMaskIntoConstraints = false
+            btn.widthAnchor.constraint(equalToConstant: 44).isActive = true
+            btn.heightAnchor.constraint(equalToConstant: 44).isActive = true
         }
-
+        
+        styleCircularButton(closeButton, icon: "xmark.circle.fill")
+        closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        
+        styleCircularButton(favButton, icon: "heart.fill")
+        favButton.tintColor = .lightGray
+        favButton.addTarget(self, action: #selector(favTapped), for: .touchUpInside)
+        
+        styleCircularButton(prevButton, icon: "backward.end.fill")
         prevButton.addTarget(self, action: #selector(prevTapped), for: .touchUpInside)
+        
+        styleCircularButton(nextButton, icon: "forward.end.fill")
         nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
+        
+        let playConfig = UIImage.SymbolConfiguration(pointSize: 28, weight: .bold)
+        playPauseButton.setImage(UIImage(systemName: "pause.fill", withConfiguration: playConfig), for: .normal)
+        playPauseButton.tintColor = .white
+        playPauseButton.backgroundColor = UIColor(red: 1.0, green: 0.8, blue: 0.2, alpha: 1.0)
+        playPauseButton.layer.cornerRadius = 30
+        playPauseButton.layer.borderWidth = 3
+        playPauseButton.layer.borderColor = UIColor.white.cgColor
+        playPauseButton.translatesAutoresizingMaskIntoConstraints = false
+        playPauseButton.widthAnchor.constraint(equalToConstant: 60).isActive = true
+        playPauseButton.heightAnchor.constraint(equalToConstant: 60).isActive = true
         playPauseButton.addTarget(self, action: #selector(playPauseTapped), for: .touchUpInside)
 
         controlsStack.axis = .horizontal
         controlsStack.alignment = .center
         controlsStack.distribution = .equalSpacing
-        controlsStack.spacing = 40
+        controlsStack.spacing = 15
         controlsStack.translatesAutoresizingMaskIntoConstraints = false
         
+        controlsStack.addArrangedSubview(closeButton)
+        controlsStack.addArrangedSubview(favButton)
         controlsStack.addArrangedSubview(prevButton)
         controlsStack.addArrangedSubview(playPauseButton)
         controlsStack.addArrangedSubview(nextButton)
         
-        view.addSubview(controlsStack)
-        
+        controlsContainer.addSubview(controlsStack)
+
         // Google AdMob Banner
-        bannerView = BannerView(adSize: AdSizeBanner)
-        bannerView.adUnitID = "ca-app-pub-2521590777237351/2873040846"
-        bannerView.rootViewController = self
-        bannerView.translatesAutoresizingMaskIntoConstraints = false
-        bannerView.backgroundColor = UIColor.black.withAlphaComponent(0.3)
-        bannerView.layer.cornerRadius = 8
-        bannerView.clipsToBounds = true
-        view.addSubview(bannerView)
+        if !PremiumManager.shared.isPremium {
+            bannerView = BannerView(adSize: AdSizeBanner)
+            bannerView.adUnitID = "ca-app-pub-2521590777237351/2873040846"
+            bannerView.rootViewController = self
+            bannerView.translatesAutoresizingMaskIntoConstraints = false
+            bannerView.backgroundColor = UIColor.black.withAlphaComponent(0.0)
+            view.addSubview(bannerView)
+            bannerView.load(Request())
+        }
+
+        // Layout Constraints
+        var constraints: [NSLayoutConstraint] = [
+            controlsShadowWrapper.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            controlsShadowWrapper.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            controlsShadowWrapper.heightAnchor.constraint(equalToConstant: 80),
+            
+            controlsContainer.topAnchor.constraint(equalTo: controlsShadowWrapper.topAnchor),
+            controlsContainer.bottomAnchor.constraint(equalTo: controlsShadowWrapper.bottomAnchor),
+            controlsContainer.leadingAnchor.constraint(equalTo: controlsShadowWrapper.leadingAnchor),
+            controlsContainer.trailingAnchor.constraint(equalTo: controlsShadowWrapper.trailingAnchor),
+            
+            controlsStack.centerYAnchor.constraint(equalTo: controlsContainer.centerYAnchor),
+            controlsStack.leadingAnchor.constraint(equalTo: controlsContainer.leadingAnchor, constant: 16),
+            controlsStack.trailingAnchor.constraint(equalTo: controlsContainer.trailingAnchor, constant: -16),
+            
+            imageContainer.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
+            imageContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            imageContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            imageContainer.bottomAnchor.constraint(equalTo: controlsShadowWrapper.topAnchor, constant: -80),
+            
+            imageView.topAnchor.constraint(equalTo: imageContainer.topAnchor, constant: 6),
+            imageView.leadingAnchor.constraint(equalTo: imageContainer.leadingAnchor, constant: 6),
+            imageView.trailingAnchor.constraint(equalTo: imageContainer.trailingAnchor, constant: -6),
+            imageView.bottomAnchor.constraint(equalTo: imageContainer.bottomAnchor, constant: -6)
+        ]
         
-        // Load ad
-        bannerView.load(Request())
-
-        NSLayoutConstraint.activate([
-            // Main Image (Aspect Fill, centered)
-            imageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            imageView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            imageView.widthAnchor.constraint(equalTo: view.widthAnchor),
-            imageView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.7),
+        let wrapperBottomConstraint = bannerView != nil ? 
+            controlsShadowWrapper.bottomAnchor.constraint(equalTo: bannerView.topAnchor, constant: -20) :
+            controlsShadowWrapper.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        
+        constraints.append(wrapperBottomConstraint)
             
-            // Close Button
-            closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            closeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            closeButton.widthAnchor.constraint(equalToConstant: 44),
-            closeButton.heightAnchor.constraint(equalToConstant: 44),
-            
-            // Controls above the banner
-            controlsStack.bottomAnchor.constraint(equalTo: bannerView.topAnchor, constant: -16),
-            controlsStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            controlsStack.widthAnchor.constraint(equalToConstant: 260),
-            
-            // Banner Ad at bottom
-            bannerView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8),
-            bannerView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            bannerView.widthAnchor.constraint(equalToConstant: 320),
-            bannerView.heightAnchor.constraint(equalToConstant: 50)
-        ])
+        if let banner = bannerView {
+            constraints.append(contentsOf: [
+                banner.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+                banner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                banner.widthAnchor.constraint(equalToConstant: 320),
+                banner.heightAnchor.constraint(equalToConstant: 50)
+            ])
+        }
+        
+        NSLayoutConstraint.activate(constraints)
     }
 
-    
-    // Extensions
-    
-    // Helper to prioritize constraint
-    private func constraintWithPriority(_ constraint: NSLayoutConstraint, _ priority: UILayoutPriority) -> NSLayoutConstraint {
-        constraint.priority = priority
-        return constraint
-    }
-    
     func addR(afterFirstLetter name: String) -> String {
         guard let first = name.first else { return name }
         let rest = name.dropFirst()
@@ -217,61 +280,69 @@ final class RhymeDetailViewController: UIViewController, AVAudioPlayerDelegate {
         view.addGestureRecognizer(right)
     }
 
-    // MARK: Load Content
-    private func loadCurrentItem() {
+    // MARK: Sync UI
+    private func syncUI() {
+        guard currentIndex >= 0 && currentIndex < items.count else { return }
         let item = items[currentIndex]
 
         let imageName = addR(afterFirstLetter: item.thumbnail)
-        imageView.image = UIImage(named: imageName)
+        imageView.image = UIImage(named: imageName) ?? UIImage(named: item.thumbnail)
         titleLabel.text = item.title
         
-        // Update background color based on index for fun effect
         UIView.animate(withDuration: 0.3) {
             self.imageContainer.backgroundColor = AppTheme.Colors.pastel(for: self.currentIndex)
-            // Optional: Change view background too slightly?
-            // self.view.backgroundColor = AppTheme.Colors.pastel(for: self.currentIndex).withAlphaComponent(0.3)
         }
 
-        audioPlayer?.stop()
-        guard let url = Bundle.main.url(forResource: item.fileName, withExtension: nil) else { return }
-        audioPlayer = try? AVAudioPlayer(contentsOf: url)
-        audioPlayer?.delegate = self
-        audioPlayer?.play()
-        
-        let configLarge = UIImage.SymbolConfiguration(pointSize: 44, weight: .bold)
-        playPauseButton.setImage(UIImage(systemName: "pause.circle.fill", withConfiguration: configLarge), for: .normal)
-        animateImage()
+        updatePlayPauseButton(isPlaying: AudioPlaybackManager.shared.isPlaying)
+        updateFavButton()
+    }
+
+    private func updatePlayPauseButton(isPlaying: Bool) {
+        let playConfig = UIImage.SymbolConfiguration(pointSize: 28, weight: .bold)
+        let iconName = isPlaying ? "pause.fill" : "play.fill"
+        playPauseButton.setImage(UIImage(systemName: iconName, withConfiguration: playConfig), for: .normal)
     }
 
     // MARK: Actions
     @objc private func closeTapped() {
+        AudioPlaybackManager.shared.stop()
         dismiss(animated: true)
     }
 
+    @objc private func favTapped() {
+        guard currentIndex >= 0 && currentIndex < items.count else { return }
+        let item = items[currentIndex]
+        FavoritesManager.shared.toggleFavorite(id: item.id)
+        updateFavButton()
+
+        UIView.animate(withDuration: 0.15, animations: {
+            self.favButton.transform = CGAffineTransform(scaleX: 1.35, y: 1.35)
+        }, completion: { _ in
+            UIView.animate(withDuration: 0.15) {
+                self.favButton.transform = .identity
+            }
+        })
+    }
+
+    private func updateFavButton() {
+        guard currentIndex >= 0 && currentIndex < items.count else { return }
+        let item = items[currentIndex]
+        let isFav = FavoritesManager.shared.isFavorite(id: item.id)
+        let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
+        favButton.setImage(UIImage(systemName: "heart.fill", withConfiguration: config), for: .normal)
+        favButton.tintColor = isFav ? UIColor(red: 1.0, green: 0.27, blue: 0.35, alpha: 1.0) : .lightGray
+    }
+
     @objc private func nextTapped() {
-        guard currentIndex < items.count - 1 else { return }
-        currentIndex += 1
-        loadCurrentItem()
+        AudioPlaybackManager.shared.next()
     }
 
     @objc private func prevTapped() {
-        guard currentIndex > 0 else { return }
-        currentIndex -= 1
-        loadCurrentItem()
+        AudioPlaybackManager.shared.previous()
     }
 
     @objc private func playPauseTapped() {
-        guard let player = audioPlayer else { return }
-        
-        let configLarge = UIImage.SymbolConfiguration(pointSize: 44, weight: .bold)
-
-        if player.isPlaying {
-            player.pause()
-            playPauseButton.setImage(UIImage(systemName: "play.circle.fill", withConfiguration: configLarge), for: .normal)
-        } else {
-            player.play()
-            playPauseButton.setImage(UIImage(systemName: "pause.circle.fill", withConfiguration: configLarge), for: .normal)
-        }
+        AudioPlaybackManager.shared.togglePlayPause()
     }
 
     // MARK: Animation
@@ -282,14 +353,40 @@ final class RhymeDetailViewController: UIViewController, AVAudioPlayerDelegate {
         }, completion: nil)
     }
 
-    // MARK: AVAudioPlayerDelegate
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        if flag {
-            // Auto-play the next rhyme if available
-            if currentIndex < items.count - 1 {
-                nextTapped()
-            }
+    // MARK: - AudioPlaybackManagerDelegate
+
+    func audioPlaybackManager(_ manager: AudioPlaybackManager, didChangeTrack item: MediaItem, at index: Int) {
+        self.currentIndex = index
+        syncUI()
+        animateImage()
+    }
+
+    func audioPlaybackManager(_ manager: AudioPlaybackManager, didChangePlaybackState isPlaying: Bool) {
+        updatePlayPauseButton(isPlaying: isPlaying)
+    }
+
+    func audioPlaybackManagerDidRequestPaywall(_ manager: AudioPlaybackManager) {
+        let paywall = PaywallViewController()
+        paywall.modalPresentationStyle = .overFullScreen
+        paywall.modalTransitionStyle = .crossDissolve
+        present(paywall, animated: true)
+    }
+
+    func audioPlaybackManagerShouldPresentInterstitialAd(_ manager: AudioPlaybackManager, completion: @escaping () -> Void) {
+        guard let ad = interstitialAd else {
+            completion()
+            return
         }
+        self.pendingAdCompletion = completion
+        ad.present(from: self)
+    }
+    
+    // MARK: GADFullScreenContentDelegate
+    func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        loadInterstitialAd()
+        let completion = pendingAdCompletion
+        pendingAdCompletion = nil
+        completion?()
     }
 }
 
